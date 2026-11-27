@@ -1,0 +1,32 @@
+<section class="page" dir="auto">
+  <header class="hero"><div><span class="eyebrow">Phase 57</span><h1>AI MLOps & Model Operations</h1><p>مدیریت نسخه مدل، ارزیابی، Promotion، Canary/Shadow Deployment و Rollback کنترل‌شده.</p></div><div class="hero-badge">Model Lifecycle → Evaluate → Promote → Deploy</div></header>
+  <div class="message" *ngIf="message">{{message}}</div>
+  <div class="kpis">
+    <article><span>Model Versions</span><strong>{{overview.versions ?? 0}}</strong></article><article><span>Production</span><strong>{{overview.production_deployments ?? 0}}</strong></article><article><span>Canary</span><strong>{{overview.canary_deployments ?? 0}}</strong></article><article><span>Shadow</span><strong>{{overview.shadow_deployments ?? 0}}</strong></article><article><span>Rollbacks</span><strong>{{overview.rollbacks ?? 0}}</strong></article><article><span>Latest Score</span><strong>{{overview.latest_score ?? 0}}</strong></article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Model Version Registry</h2><span>Versioned artifacts</span></div>
+      <div class="two"><label>Model ID<input type="number" [(ngModel)]="versionForm.model_id"></label><label>Version<input [(ngModel)]="versionForm.version"></label></div>
+      <label>Artifact URI<input [(ngModel)]="versionForm.artifact_uri" placeholder="registry://ashkan/model/1.0.0"></label>
+      <button class="primary full" (click)="createVersion()">ثبت نسخه مدل</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Promotion Pipeline</h2><span>{{versions.length}}</span></div>
+      <div class="rows" *ngIf="versions.length; else noVersions"><div class="row" *ngFor="let v of versions"><div><b>v{{v.version}}</b><small>{{v.status}} · Score {{v.evaluation_score}}</small></div><button *ngIf="v.status!=='approved' && v.status!=='deployed'" (click)="promote(v.id)">Approve</button></div></div><ng-template #noVersions><div class="empty">هنوز نسخه‌ای ثبت نشده است.</div></ng-template>
+    </article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Model Evaluation</h2><span>Quality Gate</span></div>
+      <div class="two"><label>Version ID<input type="number" [(ngModel)]="evalForm.version_id"></label><label>Model ID<input type="number" [(ngModel)]="evalForm.model_id"></label><label>Accuracy<input type="number" [(ngModel)]="evalForm.accuracy"></label><label>Safety<input type="number" [(ngModel)]="evalForm.safety"></label><label>Latency ms<input type="number" [(ngModel)]="evalForm.latency_ms"></label><label>Drift Score<input type="number" [(ngModel)]="evalForm.drift_score"></label></div>
+      <button class="primary full" (click)="evaluate()">اجرای ارزیابی و Quality Gate</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Evaluation History</h2><span>{{evaluations.length}}</span></div><div class="rows" *ngIf="evaluations.length; else noEval"><div class="row" *ngFor="let e of evaluations"><div><b>{{e.decision}} · {{e.overall_score}}</b><small>Accuracy {{e.accuracy}} · Safety {{e.safety}} · Drift {{e.drift_score}}</small></div><strong>{{e.created_at | date:'yyyy-MM-dd HH:mm'}}</strong></div></div><ng-template #noEval><div class="empty">هنوز ارزیابی ثبت نشده است.</div></ng-template></article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Deployment Control</h2><span>Standard / Canary / Shadow</span></div>
+      <label>Version ID<input type="number" [(ngModel)]="deployForm.version_id"></label>
+      <div class="two"><label>Environment<select [(ngModel)]="deployForm.environment"><option value="staging">Staging</option><option value="production">Production</option></select></label><label>Strategy<select [(ngModel)]="deployForm.strategy"><option value="standard">Standard</option><option value="canary">Canary</option><option value="shadow">Shadow</option><option value="blue-green">Blue-Green</option></select></label></div>
+      <label>Traffic %<input type="number" min="1" max="100" [(ngModel)]="deployForm.traffic_percent"></label><button class="primary full" (click)="deploy()">Deploy کنترل‌شده</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Deployment History</h2><span>{{deployments.length}}</span></div><div class="rows" *ngIf="deployments.length; else noDep"><div class="row" *ngFor="let d of deployments"><div><b>v{{d.version_id}} · {{d.environment}}</b><small>{{d.strategy}} · Traffic {{d.traffic_percent}}% · {{d.status}}</small></div><button *ngIf="d.status==='active'" (click)="rollback(d.id)">Rollback</button></div></div><ng-template #noDep><div class="empty">هنوز Deployment ثبت نشده است.</div></ng-template></article>
+  </div>
+</section>

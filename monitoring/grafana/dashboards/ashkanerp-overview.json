@@ -1,0 +1,16 @@
+{
+  "uid": "ashkanerp-observability",
+  "title": "AshkanERP - API Observability",
+  "tags": ["ashkanerp", "api", "observability"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {"id":1,"type":"stat","title":"Requests / sec","gridPos":{"h":5,"w":6,"x":0,"y":0},"targets":[{"expr":"sum(rate(ashkanerp_http_requests_total[5m]))","refId":"A"}]},
+    {"id":2,"type":"stat","title":"5xx / sec","gridPos":{"h":5,"w":6,"x":6,"y":0},"targets":[{"expr":"sum(rate(ashkanerp_http_requests_total{status_class=\"5xx\"}[5m]))","refId":"A"}]},
+    {"id":3,"type":"timeseries","title":"Request rate by route","gridPos":{"h":8,"w":12,"x":12,"y":0},"targets":[{"expr":"sum by (route) (rate(ashkanerp_http_requests_total[5m]))","refId":"A","legendFormat":"{{route}}"}]},
+    {"id":4,"type":"timeseries","title":"P95 latency","gridPos":{"h":8,"w":12,"x":0,"y":5},"targets":[{"expr":"histogram_quantile(0.95, sum(rate(ashkanerp_http_request_duration_seconds_bucket[5m])) by (le))","refId":"A"}]},
+    {"id":5,"type":"timeseries","title":"HTTP status classes","gridPos":{"h":8,"w":12,"x":12,"y":8},"targets":[{"expr":"sum by (status_class) (rate(ashkanerp_http_requests_total[5m]))","refId":"A","legendFormat":"{{status_class}}"}]}
+  ]
+}

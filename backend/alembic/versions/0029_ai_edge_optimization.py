@@ -1,0 +1,9 @@
+from alembic import op
+import sqlalchemy as sa
+revision='0029_ai_edge_optimization'; down_revision='0028_ai_edge_gateway'; branch_labels=None; depends_on=None
+def upgrade():
+    op.create_table('ai_edge_optimization_policies',sa.Column('id',sa.Integer(),primary_key=True),sa.Column('name',sa.String(140),nullable=False),sa.Column('objective',sa.String(40),nullable=False),sa.Column('latency_weight',sa.Float(),nullable=False),sa.Column('capacity_weight',sa.Float(),nullable=False),sa.Column('error_weight',sa.Float(),nullable=False),sa.Column('cost_weight',sa.Float(),nullable=False),sa.Column('prediction_window_minutes',sa.Integer(),nullable=False),sa.Column('auto_apply',sa.Boolean(),nullable=False),sa.Column('active',sa.Boolean(),nullable=False),sa.Column('created_at',sa.DateTime()))
+    op.create_table('ai_edge_traffic_forecasts',sa.Column('id',sa.Integer(),primary_key=True),sa.Column('region_id',sa.Integer(),nullable=True),sa.Column('current_traffic',sa.Float(),nullable=False),sa.Column('predicted_traffic',sa.Float(),nullable=False),sa.Column('confidence',sa.Float(),nullable=False),sa.Column('horizon_minutes',sa.Integer(),nullable=False),sa.Column('risk',sa.String(20),nullable=False),sa.Column('factors',sa.JSON()),sa.Column('created_at',sa.DateTime()))
+    op.create_table('ai_edge_optimization_decisions',sa.Column('id',sa.Integer(),primary_key=True),sa.Column('policy_id',sa.Integer(),nullable=True),sa.Column('action',sa.String(60),nullable=False),sa.Column('from_region_id',sa.Integer(),nullable=True),sa.Column('to_region_id',sa.Integer(),nullable=True),sa.Column('score',sa.Float(),nullable=False),sa.Column('reason',sa.String(500),nullable=False),sa.Column('applied',sa.Boolean(),nullable=False),sa.Column('metrics',sa.JSON()),sa.Column('created_at',sa.DateTime()))
+def downgrade():
+    op.drop_table('ai_edge_optimization_decisions'); op.drop_table('ai_edge_traffic_forecasts'); op.drop_table('ai_edge_optimization_policies')

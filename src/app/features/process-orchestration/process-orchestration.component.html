@@ -1,0 +1,54 @@
+<section class="page">
+  <header class="hero"><div><span class="eyebrow">Enterprise BPMN-like Orchestration</span><h1>طراح بصری فرآیند</h1><p>طراحی گرافیکی Workflow، شرط، Approval، Parallel Gateway، Timer و Human-in-the-Loop</p></div><div class="hero-actions"><button class="secondary" (click)="validate()">اعتبارسنجی</button><button class="primary" (click)="saveGraph()">ذخیره طراحی</button><button class="primary" (click)="escalate()">اجرای Escalation</button><button class="secondary" (click)="advanceTimers()">اجرای Timerها</button></div></header>
+  <div class="kpis"><article><b>{{data.processes||0}}</b><span>فرآیندها</span></article><article><b>{{data.running_instances||0}}</b><span>نمونه‌های فعال</span></article><article><b>{{data.pending_approvals||0}}</b><span>تأییدهای در انتظار</span></article><article><b>{{data.escalated||0}}</b><span>Escalated</span></article><article><b>{{data.completed||0}}</b><span>تکمیل‌شده</span></article></div>
+
+  <section class="designer-shell card">
+    <aside class="palette"><h2>ابزارها</h2><p>برای افزودن Node کلیک کنید.</p><button *ngFor="let item of palette" class="palette-item" (click)="addNode(item.type)"><span>{{item.icon}}</span>{{item.label}}</button><hr><button class="secondary full" (click)="designerMode='connect';message='Node مبدأ و سپس Node مقصد را انتخاب کنید'">{{designerMode==='connect'?'در حالت اتصال':'اتصال Nodeها'}}</button><button class="danger full" (click)="removeSelected()" [disabled]="!selectedNodeId">حذف Node انتخاب‌شده</button></aside>
+    <div class="canvas-wrap">
+      <div class="canvas-toolbar"><div><strong>{{form.name}}</strong><small> · {{form.event_pattern}}</small></div><div class="toolbar-actions"><button (click)="designerMode='select'">انتخاب</button><button (click)="designerMode='connect'">اتصال</button></div></div>
+      <div class="canvas" (click)="selectedNodeId=null">
+        <svg class="edges" viewBox="0 0 1200 520" preserveAspectRatio="none">
+          <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"></path></marker></defs>
+          <g *ngFor="let edge of graph.edges"><line [attr.x1]="lineX(nodeById(edge.source))" [attr.y1]="lineY(nodeById(edge.source))" [attr.x2]="lineX(nodeById(edge.target))" [attr.y2]="lineY(nodeById(edge.target))" marker-end="url(#arrow)"></line><text [attr.x]="(lineX(nodeById(edge.source))+lineX(nodeById(edge.target)))/2" [attr.y]="(lineY(nodeById(edge.source))+lineY(nodeById(edge.target)))/2-6">{{edge.label}}</text></g>
+        </svg>
+        <div *ngFor="let node of graph.nodes" [ngClass]="['node','type-'+node.type]" [class.selected]="selectedNodeId===node.id" [class.connecting]="connectFrom===node.id" [style.left.px]="node.x" [style.top.px]="node.y" draggable="true" (dragend)="moveNode(node,$event)" (click)="nodeClick(node,$event)"><span class="node-icon">{{palette.find(p=>p.type===node.type)?.icon}}</span><strong>{{node.label}}</strong><small>{{node.type}}</small></div>
+      </div>
+      <div class="validation" *ngIf="validation"><strong>{{validation.valid?'✓ Workflow معتبر':'⚠ Workflow نامعتبر'}}</strong><span>{{validation.nodes}} Node · {{validation.edges}} Edge</span><span *ngFor="let e of validation.errors">{{e}}</span><span *ngFor="let w of validation.warnings">{{w}}</span></div>
+    </div>
+    <aside class="properties"><h2>Properties</h2><div *ngIf="selectedNode as n; else noNode"><label>عنوان<input [(ngModel)]="n.label"></label><label>نوع<select [(ngModel)]="n.type"><option *ngFor="let p of palette" [value]="p.type">{{p.label}}</option></select></label><label *ngIf="n.type==='approval'">نقش تأییدکننده<input [(ngModel)]="n.config['role']"></label><label *ngIf="n.type==='condition'">Expression<textarea [(ngModel)]="n.config['expression']"></textarea></label><label *ngIf="n.type==='timer'">مدت (دقیقه)<input type="number" [(ngModel)]="n.config['minutes']"></label><label *ngIf="n.type==='notification'">Channel<input [(ngModel)]="n.config['channel']"></label><label>Position X<input type="number" [(ngModel)]="n.x"></label><label>Position Y<input type="number" [(ngModel)]="n.y"></label></div><ng-template #noNode><p class="muted">یک Node را انتخاب کنید تا Properties آن نمایش داده شود.</p></ng-template></aside>
+  </section>
+
+  <section class="grid lower"><section class="card"><h2>فرآیندها</h2><div class="list" *ngFor="let p of processes" (click)="selectProcess(p)" [class.active]="selectedProcessId===p.id"><div><strong>{{p.name}}</strong><small>{{p.event_pattern}} · {{p.execution_mode}}</small></div><span>{{p.graph?.nodes?.length||p.stages?.length||0}} Node</span></div><button class="primary" (click)="create()">ایجاد فرآیند جدید از طراحی فعلی</button></section><section class="card"><h2>Approval Queue</h2><div class="table"><div class="row head"><span>ID</span><span>Instance</span><span>Status</span><span>Action</span></div><div class="row" *ngFor="let a of approvals"><span>#{{a.id}}</span><span>#{{a.instance_id}}</span><span>{{a.node_id||a.stage_id||'-'}}</span><span>{{a.escalated?'Escalated':a.status}}</span><span *ngIf="a.status==='pending'" class="actions"><button (click)="decide(a.id,'approved')">تأیید</button><button (click)="decide(a.id,'rejected')">رد</button></span></div></div></section></section>
+  <section class="card"><h2>Process Instances</h2><div class="table"><div class="row head"><span>ID</span><span>Event</span><span>Status</span><span>Stage</span><span>Due</span></div><div class="row" *ngFor="let i of instances"><span>#{{i.id}}</span><span>{{i.event_type}}</span><span>{{i.status}}</span><span>{{i.current_stage}}</span><span>{{i.due_at|date:'short'}}</span><button *ngIf="i.status==='waiting_timer'" (click)="advanceInstance(i.id)">ادامه</button></div></div></section>
+  <p class="message" *ngIf="message">{{message}}</p>
+</section>
+
+<section class="bpm-intelligence" *ngIf="intelligence">
+  <div class="section-title"><h2>هوشمندی BPM و وظایف انسانی</h2><button type="button" (click)="scanSla()">اسکن SLA</button></div>
+  <div class="kpi-grid">
+    <div class="kpi"><span>وظایف در انتظار</span><strong>{{intelligence.pending_tasks || 0}}</strong></div>
+    <div class="kpi"><span>وظایف معوق</span><strong>{{intelligence.overdue_tasks || 0}}</strong></div>
+    <div class="kpi"><span>هشدار SLA</span><strong>{{intelligence.sla_warning || 0}}</strong></div>
+    <div class="kpi"><span>نقض SLA</span><strong>{{intelligence.sla_breached || 0}}</strong></div>
+    <div class="kpi"><span>Escalation باز</span><strong>{{intelligence.open_escalations || 0}}</strong></div>
+  </div>
+  <div class="bpm-analytics" *ngIf="analytics">
+  <div class="section-title"><h3>تحلیل عملکرد BPM</h3></div>
+  <div class="kpi-grid">
+    <div class="kpi"><span>میانگین زمان وظیفه</span><strong>{{analytics.avg_task_minutes || 0}} دقیقه</strong></div>
+    <div class="kpi"><span>میانگین تأیید</span><strong>{{analytics.avg_approval_minutes || 0}} دقیقه</strong></div>
+    <div class="kpi"><span>انطباق SLA</span><strong>{{analytics.sla_compliance_percent || 0}}%</strong></div>
+    <div class="kpi"><span>نرخ شکست</span><strong>{{analytics.failure_rate_percent || 0}}%</strong></div>
+  </div>
+  <div class="bottlenecks" *ngIf="analytics.bottlenecks?.length">
+    <h4>گلوگاه‌های شناسایی‌شده</h4>
+    <div *ngFor="let b of analytics.bottlenecks" class="task-row"><b>{{b.node_id}}</b><small>{{b.duration_minutes}} دقیقه</small></div>
+  </div>
+</div>
+<div class="task-list" *ngIf="tasks.length">
+    <div class="task-row" *ngFor="let task of tasks">
+      <div><b>{{task.title}}</b><small>{{task.status}} · {{task.assignee || 'Role based'}}</small></div>
+      <div class="task-actions"><button type="button" *ngIf="task.status==='pending'" (click)="claimTask(task.id)">دریافت</button><button type="button" *ngIf="task.status==='pending'" (click)="delegateTask(task.id)">واگذاری</button><button type="button" *ngIf="task.status==='pending'" (click)="completeTask(task.id,{completedBy:'current-user'})">تکمیل</button></div>
+    </div>
+  </div>
+</section>

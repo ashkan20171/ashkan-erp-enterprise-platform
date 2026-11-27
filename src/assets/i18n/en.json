@@ -1,0 +1,15 @@
+{
+  "app.name": "AshkanERP",
+  "app.tagline": "Enterprise Resource Planning",
+  "dashboard": "Dashboard",
+  "crm": "CRM",
+  "sales": "Sales",
+  "purchasing": "Purchasing",
+  "inventory": "Inventory",
+  "accounting": "Accounting",
+  "hr": "Human Resources",
+  "projects": "Projects",
+  "assets": "Assets",
+  "reports": "Reports",
+  "settings": "Settings"
+}

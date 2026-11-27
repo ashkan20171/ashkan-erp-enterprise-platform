@@ -1,0 +1,25 @@
+<section class="page">
+  <header class="page-head"><div><span class="eyebrow">SYSTEM ADMINISTRATION</span><h1>تنظیمات سامانه</h1><p>پیکربندی مرکزی AshkanERP، امنیت، اعلان‌ها و یکپارچه‌سازی‌ها</p></div><div class="actions"><button class="btn ghost" routerLink="/">بازگشت</button><button class="btn primary" (click)="save()">ذخیره تغییرات</button></div></header>
+  @if(saved){<div class="saved">✓ تغییرات با موفقیت ذخیره شد.</div>}
+  <div class="settings-layout">
+    <aside class="settings-nav"><div class="nav-title">تنظیمات</div>@for(tab of tabs;track tab[0]){<button [class.active]="active===tab[0]" (click)="active=tab[0]">{{tab[1]}}<span>›</span></button>}</aside>
+    <main class="content">
+      @if(active==='general'){
+        <div class="section-title"><div><h2>تنظیمات عمومی</h2><p>اطلاعات پایه و پارامترهای عملیاتی سازمان</p></div></div>
+        <div class="form-grid">@for(s of settings;track s.key){<label class="field"><span>{{s.label}}</span><input [(ngModel)]="s.value" [name]="s.key"><small>{{s.category}}</small></label>}</div>
+      } @else if(active==='security') {
+        <div class="section-title"><div><h2>امنیت و دسترسی</h2><p>سیاست‌های امنیتی سامانه را مدیریت کنید.</p></div></div>
+        <div class="cards"><article><strong>احراز هویت دومرحله‌ای</strong><span>برای مدیران سیستم</span><b class="toggle on">فعال</b></article><article><strong>انقضای نشست</strong><span>زمان پایان نشست کاربران</span><b>۳۰ دقیقه</b></article><article><strong>سیاست رمز عبور</strong><span>حداقل ۸ کاراکتر و ترکیب حروف و عدد</span><b class="toggle on">فعال</b></article></div>
+      } @else if(active==='notifications') {
+        <div class="section-title"><div><h2>اعلان‌ها</h2><p>کانال‌های ارسال اعلان و رویدادهای مهم.</p></div></div>
+        <div class="cards"><article><strong>اعلان داخلی</strong><span>نمایش در Notification Center</span><b class="toggle on">فعال</b></article><article><strong>ایمیل</strong><span>گزارش‌ها و رویدادهای مهم</span><b class="toggle on">فعال</b></article><article><strong>پیامک</strong><span>هشدارهای فوری</span><b class="toggle">غیرفعال</b></article></div>
+      } @else if(active==='integrations') {
+        <div class="section-title"><div><h2>یکپارچه‌سازی‌ها</h2><p>اتصال AshkanERP به سرویس‌های بیرونی.</p></div></div>
+        <div class="integration-grid">@for(i of integrations;track i.name){<article class="integration"><div class="integration-icon">↗</div><div class="integration-body"><strong>{{i.name}}</strong><span>{{i.type}}</span><p>{{i.description}}</p></div><b [class.connected]="i.status==='متصل'" [class.pending]="i.status==='نیازمند تنظیم'">{{i.status}}</b></article>}</div>
+      } @else {
+        <div class="section-title"><div><h2>ثبت رویدادها</h2><p>ردیابی فعالیت‌های مهم و تغییرات مدیریتی.</p></div></div>
+        <div class="audit"><div><b>ورود مدیر سیستم</b><span>امروز، 08:42</span></div><div><b>تغییر تنظیمات مالی</b><span>دیروز، 16:18</span></div><div><b>ایجاد نقش جدید</b><span>دیروز، 11:05</span></div></div>
+      }
+    </main>
+  </div>
+</section>

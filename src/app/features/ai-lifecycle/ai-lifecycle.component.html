@@ -1,0 +1,31 @@
+<section class="page" dir="auto">
+  <header class="hero"><div><span class="eyebrow">Phase 56</span><h1>AI Lifecycle & Monitoring</h1><p>مدیریت چرخه عمر مدل، پایش Drift و Bias، کیفیت داده و رخدادهای هوش مصنوعی.</p></div><button class="primary" (click)="scan()">⌁ اسکن پایش AI</button></header>
+  <div class="message" *ngIf="message">{{message}}</div>
+  <div class="kpis">
+    <article><span>AI Models</span><strong>{{overview.models ?? 0}}</strong></article><article><span>Production</span><strong>{{overview.production_models ?? 0}}</strong></article><article><span>Drift Alerts</span><strong>{{overview.drift_alerts ?? 0}}</strong></article><article><span>Open Incidents</span><strong>{{overview.open_incidents ?? 0}}</strong></article><article><span>Critical</span><strong>{{overview.critical_incidents ?? 0}}</strong></article><article><span>Latest Drift</span><strong>{{overview.latest_drift ?? 0}}</strong></article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Model Lifecycle</h2><span>Governed deployment</span></div>
+      <div class="two"><label>Model ID<input type="number" [(ngModel)]="lifecycleForm.model_id"></label><label>Version<input [(ngModel)]="lifecycleForm.version"></label></div>
+      <label>Owner<input [(ngModel)]="lifecycleForm.owner"></label><div class="two"><label>Status<select [(ngModel)]="lifecycleForm.status"><option value="draft">Draft</option><option value="approved">Approved</option></select></label><label>Environment<select [(ngModel)]="lifecycleForm.deployment_environment"><option value="staging">Staging</option><option value="production">Production</option></select></label></div>
+      <button class="primary full" (click)="createLifecycle()">ثبت چرخه عمر</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Lifecycle Registry</h2><span>{{lifecycle.length}}</span></div>
+      <div class="rows" *ngIf="lifecycle.length; else noLife"><div class="row" *ngFor="let x of lifecycle"><div><b>v{{x.version}} · {{x.status}}</b><small>{{x.owner}} · {{x.deployment_environment}} · {{x.approval_status}}</small></div><div class="actions"><button *ngIf="x.approval_status!=='approved'" (click)="approve(x.id)">تأیید</button><button *ngIf="x.status!=='production'" (click)="deploy(x.id)">استقرار</button></div></div></div><ng-template #noLife><div class="empty">رکورد چرخه عمر وجود ندارد.</div></ng-template>
+    </article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Drift & Bias Monitoring</h2><span>Continuous quality</span></div>
+      <div class="two"><label>Model ID<input type="number" [(ngModel)]="driftForm.model_id"></label><label>Threshold<input type="number" [(ngModel)]="driftForm.threshold"></label><label>Drift Score<input type="number" [(ngModel)]="driftForm.drift_score"></label><label>Bias Score<input type="number" [(ngModel)]="driftForm.bias_score"></label><label>Data Quality<input type="number" [(ngModel)]="driftForm.data_quality_score"></label></div>
+      <button class="primary full" (click)="recordDrift()">ثبت نتیجه پایش</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Monitoring History</h2><span>{{drift.length}}</span></div><div class="rows" *ngIf="drift.length; else noDrift"><div class="row" *ngFor="let d of drift"><div><b>{{d.status}}</b><small>Drift {{d.drift_score}} · Bias {{d.bias_score}} · Quality {{d.data_quality_score}}</small></div><strong>{{d.created_at | date:'yyyy-MM-dd HH:mm'}}</strong></div></div><ng-template #noDrift><div class="empty">هنوز داده پایشی ثبت نشده است.</div></ng-template></article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>AI Incident Management</h2><span>Human-in-the-loop</span></div>
+      <label>عنوان رخداد<input [(ngModel)]="incidentForm.title"></label><div class="two"><label>Category<input [(ngModel)]="incidentForm.category"></label><label>Severity<select [(ngModel)]="incidentForm.severity"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label></div>
+      <label>Root Cause<textarea [(ngModel)]="incidentForm.root_cause"></textarea></label><label>Containment<textarea [(ngModel)]="incidentForm.containment"></textarea></label><button class="primary full" (click)="createIncident()">ثبت رخداد</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Incident Register</h2><span>{{incidents.length}}</span></div><div class="rows" *ngIf="incidents.length; else noInc"><div class="row" *ngFor="let i of incidents"><div><b>{{i.title}}</b><small>{{i.severity}} · {{i.category}} · {{i.status}}</small></div><button (click)="resolveIncident(i.id)" [disabled]="i.status==='resolved'">{{i.status==='resolved' ? 'Resolved' : 'رفع رخداد'}}</button></div></div><ng-template #noInc><div class="empty">رخداد فعالی ثبت نشده است.</div></ng-template></article>
+  </div>
+</section>

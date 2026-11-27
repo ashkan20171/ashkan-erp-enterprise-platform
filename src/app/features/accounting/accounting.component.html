@@ -1,0 +1,91 @@
+<div class="accounting-page">
+  <header class="page-head"><ash-action-modal [open]="modal" title="سند حسابداری جدید" description="اطلاعات سند حسابداری را وارد کنید." (close)="closeJournal()" (submitted)="createJournal()"/>
+    <div>
+      <span class="eyebrow">ASHKANERP · FINANCE</span>
+      <h1>حسابداری و امور مالی</h1>
+      <p>کنترل نقدینگی، اسناد، دریافتنی‌ها، پرداختنی‌ها و گزارش‌های مالی در یک نمای یکپارچه</p>
+    </div>
+    <div class="actions">
+      <a class="btn secondary" routerLink="/accounting/chart-of-accounts">سرفصل حساب‌ها</a>
+      <button class="btn primary" (click)="openJournal()">＋ سند جدید</button>
+    </div>
+  </header>
+
+  <nav class="module-nav">
+    @for (section of sections; track section.route) {
+      <a [routerLink]="section.route" routerLinkActive="active" [routerLinkActiveOptions]="{exact: section.route === '/accounting'}">
+        <b>{{ section.icon }}</b><span>{{ section.label }}</span>
+      </a>
+    }
+  </nav>
+@if(section() !== 'dashboard') {
+<section class="section-workspace">
+  <div><span class="workspace-eyebrow">ASHKANERP · WORKSPACE</span><h2>{{sectionTitle()}}</h2><p>این بخش اکنون فعال است. عملیات ایجاد، ویرایش، حذف و ثبت اطلاعات از همین فضای عملیاتی انجام خواهد شد.</p></div>
+  <button type="button" class="workspace-action" (click)="openAction(sectionTitle())">＋ ایجاد رکورد جدید</button>
+</section>
+}
+
+
+  <section class="kpis">
+    <article><span>موجودی نقد و بانک</span><strong>{{ money(accounting.totalCash()) }}</strong><em class="up">+۸.۴٪ نسبت به ماه قبل</em><i>₿</i></article>
+    <article><span>حساب‌های دریافتنی</span><strong>{{ money(accounting.totalReceivables()) }}</strong><em class="blue">۳ فاکتور باز</em><i>↙</i></article>
+    <article><span>حساب‌های پرداختنی</span><strong>{{ money(accounting.totalPayables()) }}</strong><em class="danger">۱ مورد سررسید گذشته</em><i>↗</i></article>
+    <article><span>سود عملیاتی این ماه</span><strong>۳۳۰,۰۰۰,۰۰۰</strong><em class="up">+۱۲.۷٪ رشد</em><i>◈</i></article>
+  </section>
+
+  <section class="grid two">
+    <article class="card flow-card">
+      <div class="card-head"><div><h2>جریان درآمد و هزینه</h2><span>مبالغ به میلیون تومان · ۷ ماه اخیر</span></div><b class="pill">آذر ۱۴۰۵</b></div>
+      <div class="chart">
+        @for (item of accounting.monthlyFlow; track item.month) {
+          <div class="bar-group">
+            <div class="bars"><i class="income" [style.height.px]="barHeight(item.income)"></i><i class="expense" [style.height.px]="barHeight(item.expense)"></i></div>
+            <small>{{ item.month }}</small>
+          </div>
+        }
+      </div>
+      <div class="legend"><span><i class="income-dot"></i> درآمد</span><span><i class="expense-dot"></i> هزینه</span></div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><div><h2>وضعیت مالی</h2><span>خلاصه مانده حساب‌ها</span></div><a routerLink="/accounting/reports">گزارش کامل</a></div>
+      <div class="financial-list">
+        <div><span>دارایی‌ها</span><strong>۴,۶۴۰,۰۰۰,۰۰۰</strong><em>↑ ۹.۲٪</em></div>
+        <div><span>بدهی‌ها</span><strong>۶۴۰,۰۰۰,۰۰۰</strong><em>↓ ۳.۱٪</em></div>
+        <div><span>حقوق مالکانه</span><strong>۳,۵۰۰,۰۰۰,۰۰۰</strong><em>↑ ۵.۸٪</em></div>
+        <div><span>درآمد تجمعی</span><strong>۴,۸۶۰,۰۰۰,۰۰۰</strong><em>↑ ۱۴.۴٪</em></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="grid two">
+    <article class="card">
+      <div class="card-head"><div><h2>اسناد اخیر</h2><span>آخرین گردش‌های حسابداری</span></div><a routerLink="/accounting/journal-entries">مشاهده همه</a></div>
+      <div class="table-wrap"><table><thead><tr><th>شماره سند</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>وضعیت</th></tr></thead><tbody>
+        @for (entry of accounting.journalEntries; track entry.no) {<tr><td><strong>{{ entry.no }}</strong><small>{{ entry.date }}</small></td><td>{{ entry.description }}</td><td>{{ money(entry.debit) }}</td><td>{{ money(entry.credit) }}</td><td><span class="badge" [class.green]="entry.status==='posted'" [class.orange]="entry.status==='draft'">{{ entry.status==='posted'?'ثبت شده':entry.status==='approved'?'تأیید شده':'پیش‌نویس' }}</span></td></tr>}
+      </tbody></table></div>
+    </article>
+
+    <article class="card quick">
+      <div class="card-head"><div><h2>دسترسی سریع</h2><span>عملیات پرتکرار مالی</span></div></div>
+      <a routerLink="/accounting/journal-entries"><b>＋</b><span>ثبت سند حسابداری</span><small>ثبت دستی یا از ماژول‌های عملیاتی</small></a>
+      <a routerLink="/accounting/receivables"><b>↙</b><span>ثبت دریافت</span><small>تسویه فاکتورهای مشتریان</small></a>
+      <a routerLink="/accounting/payables"><b>↗</b><span>ثبت پرداخت</span><small>تسویه بدهی تأمین‌کنندگان</small></a>
+      <a routerLink="/accounting/reports"><b>▥</b><span>گزارش تراز آزمایشی</span><small>بررسی توازن بدهکار و بستانکار</small></a>
+    </article>
+  </section>
+
+  <section class="grid three">
+    <article class="card mini-card"><div class="card-head"><div><h2>دریافتنی‌های مهم</h2><span>نیازمند پیگیری</span></div><a routerLink="/accounting/receivables">همه</a></div>
+      @for (item of accounting.receivables; track item.invoice) { @if (item.status !== 'paid') {<div class="aging"><div><strong>{{ item.customer }}</strong><small>{{ item.invoice }} · سررسید {{ item.dueDate }}</small></div><b>{{ money(item.amount-item.paid) }}</b><span [class.red]="item.status==='overdue'">{{ item.status==='overdue'?'معوق':'جاری' }}</span></div>}}
+    </article>
+    <article class="card mini-card"><div class="card-head"><div><h2>پرداختنی‌های مهم</h2><span>تعهدات نزدیک</span></div><a routerLink="/accounting/payables">همه</a></div>
+      @for (item of accounting.payables; track item.invoice) { @if (item.status !== 'paid') {<div class="aging"><div><strong>{{ item.supplier }}</strong><small>{{ item.invoice }} · سررسید {{ item.dueDate }}</small></div><b>{{ money(item.amount-item.paid) }}</b><span [class.red]="item.status==='overdue'">{{ item.status==='overdue'?'معوق':'جاری' }}</span></div>}}
+    </article>
+    <article class="card mini-card"><div class="card-head"><div><h2>صندوق و بانک</h2><span>موجودی حساب‌ها</span></div><a routerLink="/accounting/cash-bank">جزئیات</a></div>
+      @for (bank of accounting.bankAccounts; track bank.name) {<div class="bank"><b>₿</b><div><strong>{{ bank.name }}</strong><small>{{ bank.bank }} · {{ bank.lastMovement }}</small></div><span>{{ money(bank.balance) }} {{ bank.currency }}</span></div>}
+    </article>
+  </section>
+
+  <section class="integration"><div class="integration-icon">⇄</div><div><strong>اتصال یکپارچه ماژول‌های ERP</strong><p>فاکتور فروش به‌صورت خودکار دریافتنی ایجاد می‌کند؛ فاکتور خرید پرداختنی می‌سازد و گردش انبار نیز مبنای ارزش‌گذاری و بهای تمام‌شده قرار می‌گیرد.</p></div><span>API Ready</span></section>
+</div>

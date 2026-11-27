@@ -1,0 +1,35 @@
+<section class="page" dir="auto">
+  <header class="hero"><div><span class="eyebrow">Phase 59</span><h1>AI Model Serving Control Plane</h1><p>مدیریت Endpoint، ترافیک، ظرفیت، Health Probe و Rollback سرویس‌های مدل AI.</p></div><div class="hero-badge">Model → Endpoint → Traffic → Health → Rollback</div></header>
+  <div class="message" *ngIf="message">{{message}}</div>
+  <div class="kpis"><article><span>Endpoints</span><strong>{{overview.endpoints ?? 0}}</strong></article><article><span>Active</span><strong>{{overview.active ?? 0}}</strong></article><article><span>Healthy</span><strong>{{overview.healthy ?? 0}}</strong></article><article><span>Critical Probes</span><strong>{{overview.critical_probes ?? 0}}</strong></article><article><span>Actions</span><strong>{{overview.actions ?? 0}}</strong></article><article><span>Latency</span><strong>{{overview.latest_latency_ms ?? 0}} ms</strong></article></div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Serving Endpoint Registry</h2><span>Controlled runtime</span></div>
+      <label>نام Endpoint<input [(ngModel)]="form.name"></label>
+      <div class="two"><label>Model ID<input type="number" [(ngModel)]="form.model_id"></label><label>Version ID<input type="number" [(ngModel)]="form.version_id"></label></div>
+      <div class="two"><label>Environment<select [(ngModel)]="form.environment"><option value="production">Production</option><option value="staging">Staging</option></select></label><label>Strategy<select [(ngModel)]="form.strategy"><option value="standard">Standard</option><option value="canary">Canary</option><option value="shadow">Shadow</option><option value="blue-green">Blue-Green</option></select></label></div>
+      <div class="two"><label>Traffic %<input type="number" min="1" max="100" [(ngModel)]="form.traffic_percent"></label><label>Replicas<input type="number" min="1" max="100" [(ngModel)]="form.replicas"></label></div>
+      <label>Endpoint URL<input [(ngModel)]="form.endpoint_url" placeholder="https://ai.example.internal/v1/predict"></label>
+      <button class="primary full" (click)="create()">ثبت Endpoint سرویس AI</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Active Endpoints</h2><span>{{endpoints.length}}</span></div>
+      <div class="rows" *ngIf="endpoints.length; else noEndpoints"><div class="row" *ngFor="let e of endpoints"><div><b>{{e.name}}</b><small>v{{e.version_id ?? '-'}} · {{e.environment}} · {{e.strategy}} · {{e.traffic_percent}}% · {{e.replicas}} replicas</small></div><div class="actions"><button (click)="toggle(e.id)">{{e.enabled ? 'Disable' : 'Enable'}}</button><button *ngIf="e.enabled" (click)="rollback(e.id)">Rollback</button></div></div></div><ng-template #noEndpoints><div class="empty">هنوز Endpoint ثبت نشده است.</div></ng-template>
+    </article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Health Probe</h2><span>Continuous health signal</span></div>
+      <label>Endpoint<select [(ngModel)]="probeForm.endpoint_id"><option *ngFor="let e of endpoints" [ngValue]="e.id">{{e.name}}</option></select></label>
+      <div class="two"><label>Latency ms<input type="number" [(ngModel)]="probeForm.latency_ms"></label><label>Error Rate %<input type="number" [(ngModel)]="probeForm.error_rate"></label></div>
+      <label>Saturation %<input type="number" [(ngModel)]="probeForm.saturation"></label>
+      <button class="primary full" (click)="probe(probeForm.endpoint_id)">اجرای Health Probe</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Latest Health Signals</h2><span>{{probes.length}}</span></div><div class="rows" *ngIf="probes.length; else noProbes"><div class="row" *ngFor="let p of probes | slice:0:8"><div><b>{{p.health}}</b><small>{{p.latency_ms}} ms · Error {{p.error_rate}}% · Saturation {{p.saturation}}%</small></div><strong>{{p.created_at | date:'yyyy-MM-dd HH:mm'}}</strong></div></div><ng-template #noProbes><div class="empty">هنوز Probe ثبت نشده است.</div></ng-template></article>
+  </div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Traffic & Capacity</h2><span>Runtime controls</span></div>
+      <label>Endpoint<select [(ngModel)]="trafficForm.endpoint_id"><option *ngFor="let e of endpoints" [ngValue]="e.id">{{e.name}}</option></select></label>
+      <label>Traffic %<input type="number" min="0" max="100" [(ngModel)]="trafficForm.traffic_percent"></label><button class="primary full" (click)="traffic(trafficForm.endpoint_id)">اعمال Traffic Split</button>
+      <label>Replicas<input type="number" min="1" max="100" [(ngModel)]="scaleForm.replicas"></label><button class="full" (click)="scale(trafficForm.endpoint_id)">Scale Endpoint</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Serving Action Ledger</h2><span>{{actions.length}}</span></div><div class="rows" *ngIf="actions.length; else noActions"><div class="row" *ngFor="let a of actions | slice:0:8"><div><b>{{a.action}}</b><small>{{a.detail}}</small></div><strong>{{a.created_at | date:'yyyy-MM-dd HH:mm'}}</strong></div></div><ng-template #noActions><div class="empty">هنوز Action ثبت نشده است.</div></ng-template></article>
+  </div>
+</section>

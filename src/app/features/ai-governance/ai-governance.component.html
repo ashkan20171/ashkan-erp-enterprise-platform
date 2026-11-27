@@ -1,0 +1,43 @@
+<section class="page" dir="auto">
+  <header class="hero"><div><span class="eyebrow">Phase 54</span><h1>AI Governance & Explainability</h1><p>حاکمیت، توضیح‌پذیری و بازبینی انسانی تصمیم‌های هوش مصنوعی.</p></div><button class="primary" (click)="refresh()">↻ به‌روزرسانی</button></header>
+  <div class="message" *ngIf="message">{{message}}</div>
+  <div class="kpis">
+    <article><span>Risk Score</span><strong>{{overview.risk_score ?? 0}}</strong></article>
+    <article><span>Confidence</span><strong>{{overview.confidence ?? 0}}%</strong></article>
+    <article><span>Active Policies</span><strong>{{overview.active_policies ?? 0}}</strong></article>
+    <article><span>Decision Reviews</span><strong>{{overview.reviews ?? 0}}</strong></article>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="card-title"><h2>Governance Policy</h2><span>Admin Controlled</span></div>
+      <label>نام Policy<input [(ngModel)]="form.name"></label>
+      <label>Action Type<input [(ngModel)]="form.action_type"></label>
+      <div class="two"><label>حداکثر Risk<input type="number" [(ngModel)]="form.max_risk_score"></label><label>حداقل Confidence<input type="number" [(ngModel)]="form.min_confidence"></label></div>
+      <label class="check"><input type="checkbox" [(ngModel)]="form.explainability_required"> توضیح‌پذیری الزامی باشد</label>
+      <label class="check"><input type="checkbox" [(ngModel)]="form.human_approval_required"> تأیید انسانی الزامی باشد</label>
+      <button class="primary full" (click)="create()">ایجاد Policy</button>
+    </article>
+    <article class="card">
+      <div class="card-title"><h2>Active Guardrails</h2><span>{{policies.length}}</span></div>
+      <div class="rows" *ngIf="policies.length; else emptyPolicies">
+        <div class="row" *ngFor="let p of policies"><div><b>{{p.name}}</b><small>{{p.action_type}} · Risk ≤ {{p.max_risk_score}} · Confidence ≥ {{p.min_confidence}}</small></div><button (click)="toggle(p.id)">{{p.enabled ? 'فعال' : 'غیرفعال'}}</button></div>
+      </div>
+      <ng-template #emptyPolicies><div class="empty">Policy ثبت نشده است.</div></ng-template>
+    </article>
+  </div>
+
+  <article class="card explain">
+    <div class="card-title"><h2>AI Decision Explainer</h2><span>Explain before Action</span></div>
+    <div class="two"><label>Action Type<input [(ngModel)]="explainForm.action_type"></label><label>Risk<input type="number" [(ngModel)]="explainForm.risk_score"></label><label>Confidence<input type="number" [(ngModel)]="explainForm.confidence"></label></div>
+    <button class="primary" (click)="explain()">تحلیل و توضیح تصمیم</button>
+    <div class="explanation" *ngIf="explanation">
+      <div class="decision"><span>Decision</span><strong>{{explanation.guardrail.allowed ? 'Autonomous Allowed' : 'Human Review Required'}}</strong></div>
+      <p>{{explanation.explanation.summary}}</p>
+      <div class="factors"><div *ngFor="let f of explanation.explanation.factors"><b>{{f.factor}}</b><span>{{f.value}}</span><small>{{f.impact}}</small></div></div>
+      <div class="review-actions"><button (click)="review('approved')">تأیید انسانی</button><button (click)="review('rejected')">رد تصمیم</button></div>
+    </div>
+  </article>
+
+  <article class="card"><div class="card-title"><h2>AI Decision Review Ledger</h2><span>Audit-ready</span></div><div class="rows" *ngIf="reviews.length; else emptyReviews"><div class="row" *ngFor="let r of reviews"><div><b>{{r.action_type}}</b><small>{{r.created_at | date:'yyyy-MM-dd HH:mm'}} · Risk {{r.risk_score}} · Confidence {{r.confidence}}%</small></div><strong>{{r.decision}}</strong></div></div><ng-template #emptyReviews><div class="empty">هنوز بازبینی AI ثبت نشده است.</div></ng-template></article>
+</section>

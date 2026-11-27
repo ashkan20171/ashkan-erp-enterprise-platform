@@ -1,0 +1,15 @@
+{
+  "app.name": "AshkanERP",
+  "app.tagline": "سامانه جامع برنامه‌ریزی منابع سازمان",
+  "dashboard": "داشبورد",
+  "crm": "مدیریت ارتباط با مشتری",
+  "sales": "فروش",
+  "purchasing": "خرید",
+  "inventory": "انبار",
+  "accounting": "حسابداری",
+  "hr": "منابع انسانی",
+  "projects": "پروژه‌ها",
+  "assets": "دارایی‌ها",
+  "reports": "گزارش‌ها",
+  "settings": "تنظیمات"
+}

@@ -1,0 +1,18 @@
+<section class="page" dir="auto">
+  <header class="hero"><div><span class="eyebrow">Phase 55</span><h1>AI Risk & Compliance Center</h1><p>مرکز ریسک، ارزیابی، انطباق و پایش مستمر هوش مصنوعی.</p></div><button class="primary" (click)="scan()">⌁ اسکن مستمر AI</button></header>
+  <div class="message" *ngIf="message">{{message}}</div>
+  <div class="kpis"><article><span>Governance Risk</span><strong>{{overview.risk_score ?? 0}}</strong></article><article><span>Confidence</span><strong>{{overview.confidence ?? 0}}%</strong></article><article><span>AI Models</span><strong>{{overview.models ?? 0}}</strong></article><article><span>Open Findings</span><strong>{{overview.open_findings ?? 0}}</strong></article><article><span>Evaluations</span><strong>{{overview.evaluations ?? 0}}</strong></article></div>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>AI Model Registry</h2><span>Controlled Inventory</span></div>
+      <label>نام مدل<input [(ngModel)]="model.name"></label><label>Provider<input [(ngModel)]="model.provider"></label><label>Model Name<input [(ngModel)]="model.model_name"></label>
+      <div class="two"><label>Environment<input [(ngModel)]="model.environment"></label><label>Data Classification<input [(ngModel)]="model.data_classification"></label></div>
+      <label>Risk Score<input type="number" [(ngModel)]="model.risk_score"></label><button class="primary full" (click)="createModel()">ثبت مدل</button>
+    </article>
+    <article class="card"><div class="card-title"><h2>Registered Models</h2><span>{{models.length}}</span></div><div class="rows" *ngIf="models.length; else noModels"><div class="row" *ngFor="let m of models"><div><b>{{m.name}}</b><small>{{m.provider}} · {{m.model_name}} · {{m.environment}}</small></div><strong>Risk {{m.risk_score}}</strong></div></div><ng-template #noModels><div class="empty">مدلی ثبت نشده است.</div></ng-template></article>
+  </div>
+  <article class="card"><div class="card-title"><h2>AI Risk Register</h2><span>{{findings.length}} findings</span></div><div class="rows" *ngIf="findings.length; else noFindings"><div class="row" *ngFor="let f of findings"><div><b>{{f.title}}</b><small>{{f.category}} · Score {{f.score}} · {{f.created_at | date:'yyyy-MM-dd HH:mm'}}</small></div><button (click)="resolve(f.id)" [disabled]="f.status==='resolved'">{{f.status==='resolved' ? 'Resolved' : 'رفع ریسک'}}</button></div></div><ng-template #noFindings><div class="empty">ریسک ثبت‌شده‌ای وجود ندارد.</div></ng-template></article>
+  <div class="grid">
+    <article class="card"><div class="card-title"><h2>Model Evaluation</h2><span>Drift & Safety</span></div><label>Model ID<input type="number" [(ngModel)]="evaluation.model_id"></label><div class="two"><label>Accuracy<input type="number" [(ngModel)]="evaluation.accuracy_score"></label><label>Safety<input type="number" [(ngModel)]="evaluation.safety_score"></label><label>Explainability<input type="number" [(ngModel)]="evaluation.explainability_score"></label><label>Drift<input type="number" [(ngModel)]="evaluation.drift_score"></label></div><button class="primary full" (click)="evaluate()">اجرای ارزیابی</button></article>
+    <article class="card"><div class="card-title"><h2>Evaluation History</h2><span>{{evaluations.length}}</span></div><div class="rows" *ngIf="evaluations.length; else noEval"><div class="row" *ngFor="let e of evaluations"><div><b>{{e.result?.status}}</b><small>Overall {{e.result?.overall_score}} · Drift {{e.drift_score}} · {{e.created_at | date:'yyyy-MM-dd HH:mm'}}</small></div><strong>{{e.result?.overall_score}}</strong></div></div><ng-template #noEval><div class="empty">هنوز ارزیابی ثبت نشده است.</div></ng-template></article>
+  </div>
+</section>

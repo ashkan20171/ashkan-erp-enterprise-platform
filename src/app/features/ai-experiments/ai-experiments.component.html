@@ -1,0 +1,15 @@
+<section class="page" dir="auto">
+<header class="hero"><div><span class="eyebrow">Phase 58</span><h1>AI Experiment & Model Serving</h1><p>آزمایش Champion/Challenger، A/B Evaluation، Traffic Splitting و Auto-Rollback برای مدل‌های AI.</p></div><div class="hero-badge">Champion → Challenger → Evaluate → Promote / Rollback</div></header>
+<div class="message" *ngIf="message">{{message}}</div>
+<div class="kpis"><article><span>Experiments</span><strong>{{overview.experiments ?? 0}}</strong></article><article><span>Running</span><strong>{{overview.running ?? 0}}</strong></article><article><span>Completed</span><strong>{{overview.completed ?? 0}}</strong></article><article><span>Auto Rollbacks</span><strong>{{overview.auto_rollbacks ?? 0}}</strong></article><article><span>Latest Delta</span><strong>{{overview.latest_delta ?? 0}}</strong></article></div>
+<div class="grid">
+<article class="card"><div class="card-title"><h2>Experiment Platform</h2><span>Champion / Challenger</span></div>
+<label>نام آزمایش<input [(ngModel)]="form.name"></label>
+<div class="two"><label>Model ID<input type="number" [(ngModel)]="form.model_id"></label><label>Champion Version<input type="number" [(ngModel)]="form.champion_version_id"></label><label>Challenger Version<input type="number" [(ngModel)]="form.challenger_version_id"></label><label>Challenger Traffic %<input type="number" min="1" max="50" [(ngModel)]="form.traffic_percent"></label></div>
+<label class="check"><input type="checkbox" [(ngModel)]="form.auto_rollback"> Auto-Rollback در افت عملکرد</label><button class="primary full" (click)="create()">ایجاد آزمایش</button>
+</article>
+<article class="card"><div class="card-title"><h2>Experiment Runs</h2><span>{{runs.length}}</span></div><div class="rows" *ngIf="runs.length; else noRuns"><div class="row" *ngFor="let r of runs"><div><b>{{r.decision}}</b><small>Champion {{r.champion_score}} · Challenger {{r.challenger_score}}</small></div><strong>Δ {{(r.challenger_score-r.champion_score) | number:'1.0-2'}}</strong></div></div><ng-template #noRuns><div class="empty">هنوز اجرای آزمایشی ثبت نشده است.</div></ng-template></article>
+</div>
+<article class="card full-card"><div class="card-title"><h2>Model Serving Experiments</h2><span>Traffic Splitting + A/B Evaluation</span></div>
+<div class="rows" *ngIf="experiments.length; else noExp"><div class="row experiment" *ngFor="let x of experiments"><div><b>{{x.name}}</b><small>Status: {{x.status}} · Champion v{{x.champion_version_id}} · Challenger v{{x.challenger_version_id}} · Traffic {{x.traffic_percent}}%</small></div><div class="actions"><button *ngIf="x.status==='draft'" (click)="start(x.id)">Start</button><button *ngIf="x.status==='running'" (click)="run(x.id)">Evaluate</button><button *ngIf="x.status==='running'" (click)="stop(x.id)">Stop</button></div></div></div><ng-template #noExp><div class="empty">آزمایشی وجود ندارد.</div></ng-template></article>
+</section>

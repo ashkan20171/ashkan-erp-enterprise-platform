@@ -1,0 +1,22 @@
+groups:
+  - name: ashkanerp-api
+    rules:
+      - alert: AshkanERPApiDown
+        expr: up{job="ashkanerp-api"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "AshkanERP API is unavailable"
+          description: "Prometheus cannot scrape the AshkanERP API for more than one minute."
+      - alert: AshkanERPHighErrorRate
+        expr: sum(rate(ashkanerp_http_requests_total{status_class="5xx"}[5m])) / clamp_min(sum(rate(ashkanerp_http_requests_total[5m])), 0.001) > 0.05
+        for: 3m
+        labels: { severity: warning }
+        annotations:
+          summary: "AshkanERP API 5xx rate is above 5%"
+      - alert: AshkanERPHighLatency
+        expr: histogram_quantile(0.95, sum(rate(ashkanerp_http_request_duration_seconds_bucket[5m])) by (le)) > 1.5
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "AshkanERP API P95 latency is above 1.5 seconds"

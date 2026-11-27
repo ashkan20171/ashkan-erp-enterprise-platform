@@ -1,0 +1,19 @@
+<section class="page" dir="rtl">
+ <header class="hero"><div><span class="eyebrow">ASHKANERP · OBSERVABILITY</span><h1>مرکز مانیتورینگ و سلامت سامانه</h1><p>پایش درخواست‌های API، زمان پاسخ، خطاها و اتصال دیتابیس</p></div><button (click)="refresh()" [disabled]="loading">↻ {{loading?'در حال بروزرسانی':'بروزرسانی'}}</button></header>
+ @if(error){<div class="notice error">{{error}}</div>}
+ @if(data){
+ <div class="statusbar" [class.degraded]="data.application.status!=='healthy'"><span class="pulse"></span><strong>{{data.application.status==='healthy'?'سامانه در وضعیت عادی است':'سامانه نیازمند بررسی است'}}</strong><small>آخرین بررسی: {{data.checked_at | date:'short'}}</small></div>
+ <div class="metrics">
+  <article><span>درخواست‌های ثبت‌شده</span><strong>{{data.application.requests_total | number}}</strong><small>از زمان شروع این پردازه</small></article>
+  <article class="danger"><span>خطاهای سرور</span><strong>{{data.application.errors_total | number}}</strong><small>HTTP 5xx</small></article>
+  <article><span>نرخ خطا</span><strong>{{data.application.error_rate_percent}}%</strong><small>درصد درخواست‌ها</small></article>
+  <article><span>میانگین زمان پاسخ</span><strong>{{data.application.average_response_ms}} <i>ms</i></strong><small>درخواست‌های مشاهده‌شده</small></article>
+  <article><span>زمان پاسخ P95</span><strong>{{data.application.p95_response_ms}} <i>ms</i></strong><small>صدک ۹۵ درخواست‌ها</small></article>
+  <article><span>مدت فعالیت Backend</span><strong>{{duration(data.application.uptime_seconds)}}</strong><small>از آخرین راه‌اندازی</small></article>
+ </div>
+ <div class="grid"><article class="panel"><div class="panel-head"><div><h2>سلامت سرویس‌ها</h2><p>وضعیت بررسی‌شده در لحظه درخواست</p></div><span class="tag" [class.bad]="data.database.status!=='healthy'">{{data.database.status==='healthy'?'Operational':'Degraded'}}</span></div><div class="service"><div><b>API / Application</b><small>درخواست‌های HTTP و زمان پاسخ</small></div><span class="ok">{{data.application.status}}</span></div><div class="service"><div><b>Database</b><small>SELECT 1 · {{data.database.response_ms}} ms</small></div><span [class.ok]="data.database.status==='healthy'" [class.badtext]="data.database.status!=='healthy'">{{data.database.status}}</span></div></article>
+ <article class="panel"><div class="panel-head"><div><h2>هشدارهای فعال</h2><p>بر اساس آستانه‌های مانیتورینگ</p></div><span class="count">{{data.alerts.length}}</span></div>@if(data.alerts.length){@for(a of data.alerts;track a.title){<div class="alert" [class.critical]="a.severity==='critical'"><b>{{a.title}}</b><p>{{a.detail}}</p></div>}}@else{<div class="empty">✓ هیچ هشدار فعالی شناسایی نشد</div>}</article></div>
+ <article class="panel table-panel"><div class="panel-head"><div><h2>درخواست‌های اخیر API</h2><p>آخرین درخواست‌های پردازش‌شده توسط این Backend</p></div><span class="tag">Live process metrics</span></div><div class="table-wrap"><table><thead><tr><th>متد</th><th>مسیر</th><th>وضعیت</th><th>زمان پاسخ</th><th>زمان ثبت</th></tr></thead><tbody>@for(r of data.application.recent_requests.slice().reverse();track $index){<tr><td><b>{{r.method}}</b></td><td dir="ltr">{{r.path}}</td><td><span class="code" [class.bad]="r.status>=500" [class.warn]="r.status>=400&&r.status<500">{{r.status}}</span></td><td>{{r.duration_ms}} ms</td><td>{{r.timestamp | date:'shortTime'}}</td></tr>}@empty{<tr><td colspan="5" class="empty">هنوز درخواستی ثبت نشده است</td></tr>}</tbody></table></div></article>
+ <p class="footnote">Prometheus داده‌های Scrape شده را به‌صورت تاریخی نگهداری می‌کند؛ شمارنده‌های داخلی API در هر پردازه محلی هستند و برای چند Worker باید Prometheus multiprocess mode جداگانه پیکربندی شود.</p>
+ }
+</section>

@@ -1,0 +1,9 @@
+from alembic import op
+import sqlalchemy as sa
+revision='0026_ai_global_traffic'; down_revision='0025_ai_serving_reliability'; branch_labels=None; depends_on=None
+def upgrade():
+    op.create_table('ai_global_regions',sa.Column('id',sa.Integer(),primary_key=True),sa.Column('name',sa.String(120),nullable=False,unique=True),sa.Column('code',sa.String(30),nullable=False,unique=True),sa.Column('endpoint_id',sa.Integer()),sa.Column('weight',sa.Float(),server_default='0'),sa.Column('health',sa.String(20),server_default='healthy'),sa.Column('latency_ms',sa.Float(),server_default='0'),sa.Column('error_rate',sa.Float(),server_default='0'),sa.Column('capacity',sa.Float(),server_default='100'),sa.Column('enabled',sa.Boolean(),server_default=sa.true()),sa.Column('created_at',sa.DateTime()))
+    op.create_table('ai_global_traffic_policies',sa.Column('id',sa.Integer(),primary_key=True),sa.Column('name',sa.String(140),nullable=False),sa.Column('strategy',sa.String(40),server_default='weighted'),sa.Column('health_threshold',sa.Float(),server_default='80'),sa.Column('latency_threshold_ms',sa.Float(),server_default='1200'),sa.Column('error_threshold',sa.Float(),server_default='5'),sa.Column('failover_enabled',sa.Boolean(),server_default=sa.true()),sa.Column('active',sa.Boolean(),server_default=sa.true()),sa.Column('created_at',sa.DateTime()))
+    op.create_table('ai_global_traffic_events',sa.Column('id',sa.Integer(),primary_key=True),sa.Column('region_id',sa.Integer()),sa.Column('action',sa.String(60),nullable=False),sa.Column('from_region_id',sa.Integer()),sa.Column('to_region_id',sa.Integer()),sa.Column('detail',sa.String(700),server_default=''),sa.Column('metrics',sa.JSON(),server_default='{}'),sa.Column('created_at',sa.DateTime()))
+def downgrade():
+    op.drop_table('ai_global_traffic_events'); op.drop_table('ai_global_traffic_policies'); op.drop_table('ai_global_regions')
